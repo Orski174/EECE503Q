@@ -1,0 +1,49 @@
+# ==============================
+# DevOps course repo ignore rules
+# ==============================
+
+# --- Terraform ---
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Keep examples, ignore real local variable files
+*.tfvars
+!*.tfvars.example
+
+# --- Secrets / keys ---
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.csr
+
+# --- Logs ---
+*.log
+
+# --- Editor / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# --- Python tooling (common in DevOps labs) ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+
+# --- Node tooling (if used in later labs) ---
+node_modules/
