@@ -4,6 +4,7 @@
 
 # --- Terraform ---
 **/.terraform/*
+**/linux_amd64
 *.tfstate
 *.tfstate.*
 *.tfplan
@@ -15,6 +16,7 @@ override.tf.json
 *_override.tf.json
 .terraformrc
 terraform.rc
+.terraform.lock.hcl
 
 # Keep examples, ignore real local variable files
 *.tfvars
