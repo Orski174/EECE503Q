@@ -1,5 +1,6 @@
 #!/bin/bash
-yum update -y
+set -euxo pipefail
+
 yum install -y nginx
 
 # ─── Create the frontend HTML ───
@@ -101,11 +102,11 @@ server {
     index index.html;
 
     location / {
-        try_files $uri $uri/ =404;
+      try_files $uri /index.html;
     }
 
     location /api/ {
-        proxy_pass http://BACKEND_IP:3000;
+        proxy_pass http://BACKEND_IP;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -115,8 +116,8 @@ NGINXEOF
 
 # Remove the default server block to avoid conflicts
 rm -f /etc/nginx/conf.d/default.conf
-sed -i '/^\s*server\s*{/,/^\s*}/d' /etc/nginx/nginx.conf 2>/dev/null || true
 
 # Start Nginx
+nginx -t
 systemctl start nginx
 systemctl enable nginx

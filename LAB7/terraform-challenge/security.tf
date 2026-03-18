@@ -71,14 +71,14 @@ resource "aws_security_group" "web" {
 # ─── Backend Server Security Group ───
 resource "aws_security_group" "backend" {
     name = "Backend-SG"
-    description = "Allow TCP(3000) from Web-SG, SSH from bastion"
+    description = "Allow TCP(3000) from ALB-SG, SSH from bastion"
     vpc_id = aws_vpc.main.id
     ingress {
-        description = "TCP(3000) from Web-SG"
+        description = "TCP(3000) from ALB-SG"
         from_port = 3000
         to_port = 3000
         protocol = "tcp"
-        security_groups = [aws_security_group.web.id]
+        security_groups = [aws_security_group.alb.id]
     }
     ingress {
         description = "SSH from bastion"
@@ -93,5 +93,5 @@ resource "aws_security_group" "backend" {
         protocol = "-1"
         cidr_blocks = ["0.0.0.0/0"]
     }
-    tags = { Name = "Web-SG" }
+    tags = { Name = "Backend-SG" }
 }

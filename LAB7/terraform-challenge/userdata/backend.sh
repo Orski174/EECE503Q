@@ -1,5 +1,26 @@
 #!/bin/bash
 yum update -y
+yum install -y httpd
+systemctl enable httpd
+systemctl start httpd
+
+# Get instance metadata (IMDSv2)
+TOKEN=$(curl -X PUT "http://169.254.169.254/latest/api/token" \
+    -H "X-aws-ec2-metadata-token-ttl-seconds: 21600")
+
+INSTANCE_ID=$(curl -H "X-aws-ec2-metadata-token: $TOKEN" \
+    http://169.254.169.254/latest/meta-data/instance-id)
+
+AZ=$(curl -H "X-aws-ec2-metadata-token: $TOKEN" \
+    http://169.254.169.254/latest/meta-data/placement/availability-zone)
+
+# Create web page
+cat > /var/www/html/index.html <<EOF
+<h1>Backend Tier -- Omar El Jamal</h1>
+<p>Instance ID: $INSTANCE_ID</p>
+<p>Availability Zone: $AZ</p>
+<p>Deployed with Infrastructure as Code</p>
+EOF
 
 # ─── Install Node.js 18 ───
 curl -fsSL https://rpm.nodesource.com/setup_18.x | bash -

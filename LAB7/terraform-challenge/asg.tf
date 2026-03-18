@@ -2,10 +2,17 @@
 resource "aws_launch_template" "web" {
     name_prefix = "Lab-LT-Web"
     image_id = data.aws_ami.amazon_linux.id
-    instance_type = "t3.micro"
+    instance_type = var.instance_type
     key_name = var.key_name
     vpc_security_group_ids = [aws_security_group.web.id]
-    user_data = base64encode(file("userdata/web.sh"))
+    iam_instance_profile {
+        name = aws_iam_instance_profile.ec2_ssm.name
+    }
+    user_data = base64encode(replace(
+        file("${path.module}/userdata/web.sh"),
+        "BACKEND_IP",
+        aws_lb.backend.dns_name
+    ))
     tag_specifications {
         resource_type = "instance"
         tags = { Name = "ASG-Web-Server" }
@@ -25,7 +32,7 @@ resource "aws_autoscaling_group" "web" {
         version = "$Latest"
     }
     health_check_type = "ELB"
-    health_check_grace_period = 120
+    health_check_grace_period = 300
     tag {
         key = "Name"
         value = "ASG-Web-Server"
@@ -34,7 +41,7 @@ resource "aws_autoscaling_group" "web" {
 }
 
 # ─── Scaling Policy (scale up when CPU > 70%) ───
-resource "aws_autoscaling_policy" "scale_up" {
+resource "aws_autoscaling_policy" "scale_up_web" {
     name = "Lab-Scale-Up-Web"
     autoscaling_group_name = aws_autoscaling_group.web.name
     policy_type = "TargetTrackingScaling"
@@ -50,9 +57,12 @@ resource "aws_autoscaling_policy" "scale_up" {
 resource "aws_launch_template" "backend" {
     name_prefix = "Lab-LT-Backend"
     image_id = data.aws_ami.amazon_linux.id
-    instance_type = "t3.micro"
+    instance_type = var.instance_type
     key_name = var.key_name
     vpc_security_group_ids = [aws_security_group.backend.id]
+    iam_instance_profile {
+        name = aws_iam_instance_profile.ec2_ssm.name
+    }
     user_data = base64encode(file("userdata/backend.sh"))
     tag_specifications {
         resource_type = "instance"
@@ -82,7 +92,7 @@ resource "aws_autoscaling_group" "backend" {
 }
 
 # ─── Scaling Policy (scale up when CPU > 70%) Backend ───
-resource "aws_autoscaling_policy" "scale_up" {
+resource "aws_autoscaling_policy" "scale_up_backend" {
     name = "Lab-Scale-Up-Backend"
     autoscaling_group_name = aws_autoscaling_group.backend.name
     policy_type = "TargetTrackingScaling"

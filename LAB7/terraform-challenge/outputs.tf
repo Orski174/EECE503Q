@@ -22,3 +22,8 @@ output "db_password_ssm_path" {
     description = "SSM path for the database password"
     value = aws_ssm_parameter.db_password.name
 }
+
+output "db_host_ssm_path" {
+    description = "SSM path for the database host"
+    value = aws_ssm_parameter.db_host.name
+}

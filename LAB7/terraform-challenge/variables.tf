@@ -4,6 +4,12 @@ variable "aws_region" {
     default = "eu-north-1"
 }
 
+variable "aws_profile" {
+    description = "Optional AWS profile name from ~/.aws/config"
+    type = string
+    default = ""
+}
+
 variable "vpc_cidr" {
     description = "CIDR block for the VPC"
     type = string
@@ -33,6 +39,13 @@ variable "private_subnet_cidr_2" {
     type = string
     default = "10.1.4.0/24"
 }
+
+variable "instance_type" {
+    description = "EC2 instance type for bastion, web and backend tiers"
+    type = string
+    default = "t3.micro"
+}
+
 variable "key_name" {
     description = "Name of the SSH key pair"
     type = string

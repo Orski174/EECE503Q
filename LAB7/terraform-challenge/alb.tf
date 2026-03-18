@@ -17,19 +17,13 @@ resource "aws_lb_target_group" "web" {
     health_check {
         path = "/"
         protocol = "HTTP"
+        matcher = "200-399"
         healthy_threshold = 2
         unhealthy_threshold = 2
         timeout = 5
         interval = 10
     }
     tags = { Name = "Lab-TG-Web" }
-}
-
-# ─── Register the web server with the target group ───
-resource "aws_lb_target_group_attachment" "web" {
-    target_group_arn = aws_lb_target_group.web.arn
-    target_id = aws_instance.web.id
-    port = 80
 }
 
 # ─── Web Listener ───
@@ -57,7 +51,7 @@ resource "aws_lb" "backend" {
 resource "aws_lb_target_group" "backend" {
     name = "Lab-TG-backend"
     port = 3000
-    protocol = "TCP"
+    protocol = "HTTP"
     vpc_id = aws_vpc.main.id
     health_check {
         path = "/api/health"
@@ -70,18 +64,11 @@ resource "aws_lb_target_group" "backend" {
     tags = { Name = "Lab-TG-Backend" }
 }
 
-# ─── Register the backend server with the target group ───
-resource "aws_lb_target_group_attachment" "backend" {
-    target_group_arn = aws_lb_target_group.backend.arn
-    target_id = aws_instance.backend.id
-    port = 3000
-}
-
-# ─── Listener ───
+# ─── Backend Listener ───
 resource "aws_lb_listener" "backend" {
     load_balancer_arn = aws_lb.backend.arn
-    port = 3000
-    protocol = "TCP"
+    port = 80
+    protocol = "HTTP"
     default_action {
         type = "forward"
         target_group_arn = aws_lb_target_group.backend.arn
