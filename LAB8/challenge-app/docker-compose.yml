@@ -1,0 +1,18 @@
+services:
+  ant-server:
+    image: orski/ant-server:latest
+    ports:
+      - "8080:8080"
+    deploy:
+      replicas: 3
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+    networks:
+      - challenge-network
+
+networks:
+  challenge-network:
+    driver: overlay
