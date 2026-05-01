@@ -40,26 +40,6 @@ resource "aws_iam_role_policy_attachment" "ecr_readonly" {
   policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly"
 }
 
-resource "aws_iam_role_policy" "swarm_ssm_access" {
-  name = "${var.project_name}-Swarm-SSM-Access"
-  role = aws_iam_role.swarm_node.id
-
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Effect = "Allow"
-        Action = [
-          "ssm:GetParameter",
-          "ssm:GetParameters",
-          "ssm:PutParameter"
-        ]
-        Resource = "arn:aws:ssm:${var.aws_region}:*:parameter${var.swarm_ssm_prefix}/*"
-      }
-    ]
-  })
-}
-
 # Instance profile
 resource "aws_iam_instance_profile" "swarm_node" {
   name = "${var.project_name}-Swarm-Node-Profile"
@@ -75,30 +55,21 @@ resource "aws_instance" "swarm_manager" {
   vpc_security_group_ids = [aws_security_group.swarm.id]
   iam_instance_profile   = aws_iam_instance_profile.swarm_node.name
 
-  user_data = <<-EOF
-    ${file("${path.module}/userdata/docker-install.sh")}
-    ${templatefile("${path.module}/userdata/manager-init.sh", {
-  aws_region       = var.aws_region
-  ecr_region       = var.ecr_region
-  app_image        = var.app_image
-  swarm_ssm_prefix = var.swarm_ssm_prefix
-})}
-  EOF
+  user_data = file("${path.module}/userdata/docker-install.sh")
 
   depends_on = [
-    aws_iam_role_policy_attachment.ecr_readonly,
-    aws_iam_role_policy.swarm_ssm_access
+    aws_iam_role_policy_attachment.ecr_readonly
   ]
 
-root_block_device {
-  volume_size = 20
-  volume_type = "gp3"
-}
+  root_block_device {
+    volume_size = 30
+    volume_type = "gp3"
+  }
 
-tags = {
-  Name = "${var.project_name}-Manager"
-  Role = "Manager"
-}
+  tags = {
+    Name = "${var.project_name}-Manager"
+    Role = "Manager"
+  }
 }
 
 # Swarm Worker 1
@@ -110,31 +81,21 @@ resource "aws_instance" "swarm_worker_1" {
   vpc_security_group_ids = [aws_security_group.swarm.id]
   iam_instance_profile   = aws_iam_instance_profile.swarm_node.name
 
-  user_data = <<-EOF
-    ${file("${path.module}/userdata/docker-install.sh")}
-    ${templatefile("${path.module}/userdata/worker-join.sh", {
-  aws_region       = var.aws_region
-  ecr_region       = var.ecr_region
-  app_image        = var.app_image
-  swarm_ssm_prefix = var.swarm_ssm_prefix
-})}
-  EOF
+  user_data = file("${path.module}/userdata/docker-install.sh")
 
   depends_on = [
-    aws_instance.swarm_manager,
-    aws_iam_role_policy_attachment.ecr_readonly,
-    aws_iam_role_policy.swarm_ssm_access
+    aws_iam_role_policy_attachment.ecr_readonly
   ]
 
-root_block_device {
-  volume_size = 20
-  volume_type = "gp3"
-}
+  root_block_device {
+    volume_size = 30
+    volume_type = "gp3"
+  }
 
-tags = {
-  Name = "${var.project_name}-Worker-1"
-  Role = "Worker"
-}
+  tags = {
+    Name = "${var.project_name}-Worker-1"
+    Role = "Worker"
+  }
 }
 
 # Swarm Worker 2
@@ -146,29 +107,19 @@ resource "aws_instance" "swarm_worker_2" {
   vpc_security_group_ids = [aws_security_group.swarm.id]
   iam_instance_profile   = aws_iam_instance_profile.swarm_node.name
 
-  user_data = <<-EOF
-    ${file("${path.module}/userdata/docker-install.sh")}
-    ${templatefile("${path.module}/userdata/worker-join.sh", {
-  aws_region       = var.aws_region
-  ecr_region       = var.ecr_region
-  app_image        = var.app_image
-  swarm_ssm_prefix = var.swarm_ssm_prefix
-})}
-  EOF
+  user_data = file("${path.module}/userdata/docker-install.sh")
 
   depends_on = [
-    aws_instance.swarm_manager,
-    aws_iam_role_policy_attachment.ecr_readonly,
-    aws_iam_role_policy.swarm_ssm_access
+    aws_iam_role_policy_attachment.ecr_readonly
   ]
 
-root_block_device {
-  volume_size = 20
-  volume_type = "gp3"
-}
+  root_block_device {
+    volume_size = 30
+    volume_type = "gp3"
+  }
 
-tags = {
-  Name = "${var.project_name}-Worker-2"
-  Role = "Worker"
-}
+  tags = {
+    Name = "${var.project_name}-Worker-2"
+    Role = "Worker"
+  }
 }

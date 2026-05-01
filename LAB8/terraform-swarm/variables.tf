@@ -1,7 +1,7 @@
 variable "aws_region" {
   description = "AWS region"
   type        = string
-  default     = "us-east-1"
+  default     = "eu-north-1"
 }
 
 variable "project_name" {
@@ -25,7 +25,7 @@ variable "public_subnet_cidr" {
 variable "instance_type" {
   description = "EC2 instance type"
   type        = string
-  default     = "t3.medium"
+  default     = "t3.micro"
 }
 
 variable "key_name" {
@@ -53,4 +53,10 @@ variable "swarm_ssm_prefix" {
   description = "SSM parameter prefix used to share Swarm bootstrap data"
   type        = string
   default     = "/lab8/swarm"
+}
+
+variable "bootstrap_wait_seconds" {
+  description = "How long Terraform should wait before checking userdata bootstrap status in SSM"
+  type        = number
+  default     = 600
 }
