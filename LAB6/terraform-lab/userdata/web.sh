@@ -16,7 +16,7 @@ AZ=$(curl -H "X-aws-ec2-metadata-token: $TOKEN" \
 
 # Create web page
 cat > /var/www/html/index.html <<EOF
-<h1>Hello from Omar, Bassam and Mohamad!</h1>
+<h1>Hello from Omar and team!</h1>
 <p>Instance ID: $INSTANCE_ID</p>
 <p>Availability Zone: $AZ</p>
 <p>Deployed with Infrastructure as Code</p>

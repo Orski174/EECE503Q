@@ -1,6 +1,6 @@
 # LAB 6 Deployment Evidence Report
 
-**Student Name:** Omar El Jamal, Bassam Tarshishi, Mohamad Abou Al Houda  
+**Student Name:** Omar El Jamal (team of three)  
 **Course:** EECE503Q  
 **Lab:** LAB 6  
 **Date:** 2026-03-17
@@ -10,7 +10,7 @@
 ## Pre-step (Required)
 
 - [x] I edited `userdata/web.sh` so the web page includes my full name, e.g.:
-  - `Hello from Omar, Bassam and Mohamad!`
+  - `Hello from Omar and team!`
 
 ---
 
