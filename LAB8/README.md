@@ -44,6 +44,8 @@ sudo docker node ls
 ### 5. Deploy to Swarm
 ```bash
 # On manager - login to ECR on all nodes first
+# 123456789012 is AWS's documentation example: replace it with your own account ID
+# (aws sts get-caller-identity --query Account --output text), as scripts/push-to-ecr.sh does
 aws ecr get-login-password --region eu-north-1 | sudo docker login --username AWS --password-stdin 123456789012.dkr.ecr.eu-north-1.amazonaws.com
 
 # Set ECR URL and deploy
