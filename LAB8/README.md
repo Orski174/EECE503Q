@@ -44,10 +44,10 @@ sudo docker node ls
 ### 5. Deploy to Swarm
 ```bash
 # On manager - login to ECR on all nodes first
-aws ecr get-login-password --region eu-north-1 | sudo docker login --username AWS --password-stdin 647731194663.dkr.ecr.eu-north-1.amazonaws.com
+aws ecr get-login-password --region eu-north-1 | sudo docker login --username AWS --password-stdin 123456789012.dkr.ecr.eu-north-1.amazonaws.com
 
 # Set ECR URL and deploy
-export ECR_URL=647731194663.dkr.ecr.eu-north-1.amazonaws.com
+export ECR_URL=123456789012.dkr.ecr.eu-north-1.amazonaws.com
 export VERSION=v1
 sudo docker stack deploy -c docker-compose.swarm.yml myapp
 
